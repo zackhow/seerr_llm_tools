@@ -6,11 +6,13 @@
         "description": "Configure your Seerr API credentials to enable media search and request tools.",
         "data": {
           "seerr_url": "Seerr URL",
-          "seerr_api_key": "Seerr API Key"
+          "seerr_api_key": "Seerr API Key",
+          "api_prompt": "API Prompt"
         },
         "data_description": {
           "seerr_url": "URL of your Seerr instance (e.g. http://localhost:5055)",
-          "seerr_api_key": "Your Seerr API key (found in Seerr settings)"
+          "seerr_api_key": "Your Seerr API key (found in Seerr settings)",
+          "api_prompt": "System prompt sent to the LLM"
         }
       },
       "reconfigure": {
@@ -18,11 +20,13 @@
         "description": "Update your Seerr API credentials.",
         "data": {
           "seerr_url": "Seerr URL",
-          "seerr_api_key": "Seerr API Key"
+          "seerr_api_key": "Seerr API Key",
+          "api_prompt": "API Prompt"
         },
         "data_description": {
           "seerr_url": "URL of your Seerr instance (e.g. http://localhost:5055)",
-          "seerr_api_key": "Your Seerr API key (found in Seerr settings)"
+          "seerr_api_key": "Your Seerr API key (found in Seerr settings)",
+          "api_prompt": "System prompt sent to the LLM"
         }
       }
     },

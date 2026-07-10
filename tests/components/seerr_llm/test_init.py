@@ -12,6 +12,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 )
 
 from custom_components.seerr_llm.const import (
+    CONF_DEF_API_PROMPT,
     CONF_SEERR_API_KEY,
     CONF_SEERR_URL,
     CONF_TMDB_API_KEY,
@@ -156,3 +157,4 @@ async def test_setup_entry_runtime_data_set(
     assert entry.runtime_data.tmdb_api_key == VALID_CONFIG[CONF_TMDB_API_KEY]
     assert entry.runtime_data.seerr_url == VALID_CONFIG[CONF_SEERR_URL]
     assert entry.runtime_data.seerr_api_key == VALID_CONFIG[CONF_SEERR_API_KEY]
+    assert entry.runtime_data.api_prompt == CONF_DEF_API_PROMPT
