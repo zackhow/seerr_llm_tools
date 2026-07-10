@@ -8,8 +8,11 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_BASE
 from homeassistant.helpers import aiohttp_client
+from homeassistant.helpers.selector import TemplateSelector
 
 from .const import (
+    CONF_API_PROMPT,
+    CONF_DEF_API_PROMPT,
     CONF_DEF_TMDB_API_KEY,
     CONF_SEERR_API_KEY,
     CONF_SEERR_URL,
@@ -27,6 +30,10 @@ STEP_USER_DATA_SCHEMA: vol.Schema = vol.Schema(
             CONF_SEERR_API_KEY,
             description={"suggested_value": ""},
         ): str,
+        vol.Optional(
+            CONF_API_PROMPT,
+            default=CONF_DEF_API_PROMPT,
+        ): TemplateSelector(),
     },
 )
 
@@ -83,7 +90,7 @@ async def _async_validate_connection(
 class SeerrLlmConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Seerr LLM Tools."""
 
-    VERSION = 1
+    VERSION = 2
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None,
@@ -101,6 +108,9 @@ class SeerrLlmConfigFlow(ConfigFlow, domain=DOMAIN):
                     title="Seerr LLM Tools",
                     data={
                         CONF_TMDB_API_KEY: CONF_DEF_TMDB_API_KEY,
+                        CONF_API_PROMPT: user_input.get(
+                            CONF_API_PROMPT, CONF_DEF_API_PROMPT,
+                        ),
                         **user_input,
                     },
                 )
@@ -127,6 +137,9 @@ class SeerrLlmConfigFlow(ConfigFlow, domain=DOMAIN):
                     entry,
                     data_updates={
                         CONF_TMDB_API_KEY: CONF_DEF_TMDB_API_KEY,
+                        CONF_API_PROMPT: user_input.get(
+                            CONF_API_PROMPT, CONF_DEF_API_PROMPT,
+                        ),
                         **user_input,
                     },
                 )

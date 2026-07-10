@@ -15,7 +15,11 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 )
 
 from custom_components.seerr_llm.const import (
+    CONF_API_PROMPT,
+    CONF_DEF_API_PROMPT,
     CONF_DEF_TMDB_API_KEY,
+    CONF_SEERR_API_KEY,
+    CONF_SEERR_URL,
     CONF_TMDB_API_KEY,
     DOMAIN,
 )
@@ -55,6 +59,7 @@ async def test_user_flow_success(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Seerr LLM Tools"
     assert result["data"][CONF_TMDB_API_KEY] == CONF_DEF_TMDB_API_KEY
+    assert result["data"][CONF_API_PROMPT] == CONF_DEF_API_PROMPT
 
 
 async def test_user_flow_invalid_seerr_key(
@@ -188,6 +193,7 @@ async def test_reconfigure_flow_success(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     assert entry.data[CONF_TMDB_API_KEY] == CONF_DEF_TMDB_API_KEY
+    assert entry.data[CONF_API_PROMPT] == CONF_DEF_API_PROMPT
 
 
 async def test_reconfigure_flow_cannot_connect(
@@ -217,3 +223,31 @@ async def test_reconfigure_flow_cannot_connect(
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "cannot_connect"}
+
+
+async def test_migrate_entry(
+    hass: HomeAssistant,
+    enable_custom_integrations: None,
+) -> None:
+    """Test migration from v1 to v2 config entry."""
+    from custom_components.seerr_llm import async_migrate_entry
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Seerr LLM Tools",
+        data={
+            CONF_TMDB_API_KEY: "test-tmdb-key",
+            CONF_SEERR_URL: "http://localhost:5055",
+            CONF_SEERR_API_KEY: "test-seerr-key",
+        },
+        unique_id=DOMAIN,
+        entry_id="test_entry",
+        version=1,
+    )
+    entry.add_to_hass(hass)
+
+    result = await async_migrate_entry(hass, entry)
+
+    assert result is True
+    assert entry.version == 2
+    assert entry.data[CONF_API_PROMPT] == CONF_DEF_API_PROMPT
