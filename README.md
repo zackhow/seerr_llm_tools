@@ -2,6 +2,7 @@
 
 Home Assistant custom integration that exposes TMDB search and Seerr request tools for HA assist pipelines.
 
+Note: LLM used during dev
 ## Features
 
 - Search for movies and TV shows and request media through Seerr
