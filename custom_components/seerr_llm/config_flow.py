@@ -1,10 +1,10 @@
 """Config flow for Seerr LLM Tools integration."""
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import aiohttp
-import voluptuous as vol
+import probatio
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_BASE
 from homeassistant.helpers import aiohttp_client
@@ -20,17 +20,20 @@ from .const import (
     DOMAIN,
 )
 
-STEP_USER_DATA_SCHEMA: vol.Schema = vol.Schema(
+if TYPE_CHECKING:
+    from homeassistant.core import HomeAssistant
+
+STEP_USER_DATA_SCHEMA: probatio.Schema = probatio.Schema(
     {
-        vol.Required(
+        probatio.Required(
             CONF_SEERR_URL,
             description={"suggested_value": "http://localhost:5055"},
         ): str,
-        vol.Required(
+        probatio.Required(
             CONF_SEERR_API_KEY,
             description={"suggested_value": ""},
         ): str,
-        vol.Optional(
+        probatio.Optional(
             CONF_API_PROMPT,
             default=CONF_DEF_API_PROMPT,
         ): TemplateSelector(),
@@ -68,7 +71,7 @@ def _validate_and_handle_input(
 
 
 async def _async_validate_connection(
-    hass: object,
+    hass: HomeAssistant,
     user_input: dict[str, Any],
 ) -> dict[str, str]:
     """Validate Seerr connection and return errors dict."""

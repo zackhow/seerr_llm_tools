@@ -39,11 +39,11 @@ async def test_request_movie_tool_success(
         return_value=[mock_config_entry],
     ):
         tool = RequestMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="RequestMovie", tool_args={"tmdb_id": 12345}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert result["status"] == "success"
     assert "Test Movie" in result["message"]
@@ -68,11 +68,11 @@ async def test_request_movie_tool_seerr_error(
         return_value=[mock_config_entry],
     ):
         tool = RequestMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="RequestMovie", tool_args={"tmdb_id": 12345}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert "error" in result
     assert "409" in result["error"]
@@ -103,11 +103,11 @@ async def test_request_movie_tool_fallback_title(
         return_value=[mock_config_entry],
     ):
         tool = RequestMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="RequestMovie", tool_args={"tmdb_id": 99999}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert result["status"] == "success"
     assert "99999" in result["message"]
@@ -131,11 +131,11 @@ async def test_request_movie_tool_connection_error(
         return_value=[mock_config_entry],
     ):
         tool = RequestMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="RequestMovie", tool_args={"tmdb_id": 12345}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert "error" in result
     assert "Seerr" in result["error"]
@@ -154,11 +154,11 @@ async def test_request_movie_already_available(
         return_value=[mock_config_entry],
     ):
         tool = RequestMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="RequestMovie", tool_args={"tmdb_id": 12345}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert result["status"] == "already_available"
     assert "Test Movie" in result["message"]
@@ -179,11 +179,11 @@ async def test_request_movie_already_requested(
         return_value=[mock_config_entry],
     ):
         tool = RequestMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="RequestMovie", tool_args={"tmdb_id": 12345}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert result["status"] == "already_requested"
     assert "Test Movie" in result["message"]
@@ -205,11 +205,11 @@ async def test_request_movie_declined_allows_rerequest(
         return_value=[mock_config_entry],
     ):
         tool = RequestMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="RequestMovie", tool_args={"tmdb_id": 12345}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert result["status"] == "success"
     assert "Request created" in result["message"]
@@ -231,11 +231,11 @@ async def test_request_movie_seerr_media_not_found(
         return_value=[mock_config_entry],
     ):
         tool = RequestMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="RequestMovie", tool_args={"tmdb_id": 12345}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert result["status"] == "success"
     assert "Test Movie" in result["message"]
@@ -260,11 +260,11 @@ async def test_request_movie_seerr_connection_error(
         return_value=[mock_config_entry],
     ):
         tool = RequestMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="RequestMovie", tool_args={"tmdb_id": 12345}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert result["status"] == "success"
     assert "Test Movie" in result["message"]

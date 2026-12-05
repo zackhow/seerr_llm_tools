@@ -33,11 +33,11 @@ async def test_search_tv_show_tool_success(
         return_value=[mock_config_entry],
     ):
         tool = SearchTvShow()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="SearchTvShow", tool_args={"query": "Test TV Show"}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert "results" in result
     assert isinstance(result["results"], list)
@@ -76,11 +76,11 @@ async def test_search_tv_show_tool_no_results(
         return_value=[mock_config_entry],
     ):
         tool = SearchTvShow()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="SearchTvShow", tool_args={"query": "nonexistent"}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert "error" in result
     assert "nonexistent" in result["error"]
@@ -130,11 +130,11 @@ async def test_search_tv_show_fewer_than_five_results(
         return_value=[mock_config_entry],
     ):
         tool = SearchTvShow()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="SearchTvShow", tool_args={"query": "Only Show"}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert "results" in result
     assert len(result["results"]) == 1
@@ -192,11 +192,11 @@ async def test_search_tv_show_detail_api_error(
         return_value=[mock_config_entry],
     ):
         tool = SearchTvShow()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="SearchTvShow", tool_args={"query": "Test"}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert "results" in result
     assert len(result["results"]) == 2

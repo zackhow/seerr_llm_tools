@@ -33,11 +33,11 @@ async def test_search_movie_tool_success(
         return_value=[mock_config_entry],
     ):
         tool = SearchMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="SearchMovie", tool_args={"query": "Test Movie"}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert "results" in result
     assert isinstance(result["results"], list)
@@ -74,11 +74,11 @@ async def test_search_movie_tool_no_results(
         return_value=[mock_config_entry],
     ):
         tool = SearchMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="SearchMovie", tool_args={"query": "nonexistent"}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert "error" in result
     assert "nonexistent" in result["error"]
@@ -114,11 +114,11 @@ async def test_search_movie_tool_no_release_date(
         return_value=[mock_config_entry],
     ):
         tool = SearchMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="SearchMovie", tool_args={"query": "Upcoming Movie"}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert "results" in result
     assert len(result["results"]) == 1
@@ -171,11 +171,11 @@ async def test_search_movie_fewer_than_five_results(
         return_value=[mock_config_entry],
     ):
         tool = SearchMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="SearchMovie", tool_args={"query": "Only Movie"}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert "results" in result
     assert len(result["results"]) == 1
@@ -232,11 +232,11 @@ async def test_search_movie_detail_api_error(
         return_value=[mock_config_entry],
     ):
         tool = SearchMovie()
-        result = await tool.async_call(
+        result = (await tool.async_call(
             hass,
             hass_llm.ToolInput(tool_name="SearchMovie", tool_args={"query": "Test"}),
             hass_llm.LLMContext(platform="conversation", context=None, language="en", assistant=None, device_id=None),
-        )
+        )).data
 
     assert "results" in result
     assert len(result["results"]) == 2

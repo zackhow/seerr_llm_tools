@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-import voluptuous as vol
+import probatio
 from homeassistant.helpers import aiohttp_client, llm
 
 from custom_components.seerr_llm.api_client import get_tv_show_details, tmdb_search
@@ -12,7 +12,6 @@ from custom_components.seerr_llm.exceptions import NoResultsError, TmdbApiError
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
-    from homeassistant.util.json import JsonObjectType
 
 
 def _get_runtime_data(hass: HomeAssistant) -> SeerrLlmConfigEntryData:
@@ -26,9 +25,10 @@ class SearchTvShow(llm.Tool):
     """Search for a TV show by title."""
 
     name = "SearchTvShow"
+    integration = DOMAIN
     description = "Search for a TV show by title and return up to 5 matching results with details including TMDB IDs."
-    parameters = vol.Schema({
-        vol.Required("query"): str,
+    parameters = probatio.Schema({
+        probatio.Required("query"): str,
     })
 
     async def async_call(
@@ -36,7 +36,7 @@ class SearchTvShow(llm.Tool):
         hass: HomeAssistant,
         tool_input: llm.ToolInput,
         llm_context: llm.LLMContext,
-    ) -> JsonObjectType:
+    ) -> llm.ToolResult:
         config = _get_runtime_data(hass)
         session = aiohttp_client.async_get_clientsession(hass)
         query = tool_input.tool_args["query"]
@@ -46,11 +46,11 @@ class SearchTvShow(llm.Tool):
                 session, config.tmdb_api_key, "search/tv", query, limit=5,
             )
         except NoResultsError as err:
-            return {"error": str(err)}
+            return llm.ToolResult(data={"error": str(err)}, error=True)
         except TmdbApiError as err:
-            return {"error": str(err)}
+            return llm.ToolResult(data={"error": str(err)}, error=True)
 
-        search_results: list[dict[str, Any]] = []
+        search_results: list[Any] = []
         for result in results:
             first_air_date = result.get("first_air_date", "")
             year = first_air_date[:4] if first_air_date else "Unknown"
@@ -70,6 +70,4 @@ class SearchTvShow(llm.Tool):
                 "tmdb_id": result.get("id"),
             })
 
-        return {
-            "results": search_results,
-        }
+        return llm.ToolResult(data={"results": search_results})
